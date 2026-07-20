@@ -45,6 +45,8 @@ public class PropertyServiceImpl implements PropertyService {
 
         System.out.println("Inside service " + dummy);
 
+        System.out.println("Inside service " + dbUrl);
+
         //System.out.println(dbUrl);
 
         List<PropertyEntity> listofProps = (List<PropertyEntity>) propertyRepository.findAll();
