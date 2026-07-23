@@ -21,7 +21,7 @@ public class UserConverter {
         userDto.setId(userDto.getId());
         userDto.setOwnerEmail(userEntity.getOwnerEmail());
         userDto.setOwnerName(userEntity.getOwnerName());
-        userDto.setPassword(userEntity.getPassword());
+        //userDto.setPassword(userEntity.getPassword());
         userDto.setPhone(userEntity.getPhone());
         return userDto;
     }
