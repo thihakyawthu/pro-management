@@ -1,1 +1,7 @@
 http://localhost:8080/v3/api-docs
+
+
+for -> One relationship, default is FetchType.EAGER -> While getting parent data also get child
+                                                        entity data
+for -> Many relationship, default is FetchType.LAZY -> While getting parent data dot not get child
+                                                        entity data
