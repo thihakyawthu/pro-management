@@ -3,7 +3,11 @@ package com.thiha.pro_management.service.impl;
 import com.thiha.pro_management.conventer.PropertyConventer;
 import com.thiha.pro_management.dto.PropertyDTO;
 import com.thiha.pro_management.entity.PropertyEntity;
+import com.thiha.pro_management.entity.UserEntity;
+import com.thiha.pro_management.exception.BusinessException;
+import com.thiha.pro_management.exception.ErrorModel;
 import com.thiha.pro_management.repository.PropertyRepository;
+import com.thiha.pro_management.repository.UserRepository;
 import com.thiha.pro_management.service.PropertyService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -28,15 +32,31 @@ public class PropertyServiceImpl implements PropertyService {
     @Autowired
     private PropertyConventer propertyConventer;
 
+    @Autowired
+    private UserRepository userRepository;
+
     @Override
     public PropertyDTO saveProperty(PropertyDTO propertyDTO) {
 
-        PropertyEntity pe = propertyConventer.convertDTOtoEntity(propertyDTO);
-        pe = propertyRepository.save(pe);
+        Optional<UserEntity> optUe = userRepository.findById(propertyDTO.getUserId());
 
-        PropertyDTO dto = propertyConventer.convertEntitytoDTO(pe);
+        PropertyDTO dto;
+        if (optUe.isPresent()) {
+            PropertyEntity pe = propertyConventer.convertDTOtoEntity(propertyDTO);
+            pe.setUserEntity(optUe.get());
+            pe = propertyRepository.save(pe);
 
+            dto = propertyConventer.convertEntitytoDTO(pe);
 
+        } else {
+            List<ErrorModel> errorModelList = new ArrayList<>();
+            ErrorModel errorModel = new ErrorModel();
+            errorModel.setCode("USER_ID_NOT_EXIT");
+            errorModel.setMessage("User does not exit");
+            errorModelList.add(errorModel);
+
+            throw new BusinessException(errorModelList);
+        }
         return dto;
     }
 
@@ -50,6 +70,18 @@ public class PropertyServiceImpl implements PropertyService {
         //System.out.println(dbUrl);
 
         List<PropertyEntity> listofProps = (List<PropertyEntity>) propertyRepository.findAll();
+
+        List<PropertyDTO> propList = new ArrayList<>();
+        for( PropertyEntity pe : listofProps){
+            PropertyDTO dto =  propertyConventer.convertEntitytoDTO(pe);
+            propList.add(dto);
+        }
+        return propList;
+    }
+
+    @Override
+    public List<PropertyDTO> getAllPropertiesForUser(Long userId) {
+        List<PropertyEntity> listofProps = (List<PropertyEntity>) propertyRepository.findAllByUserEntityId(userId);
 
         List<PropertyDTO> propList = new ArrayList<>();
         for( PropertyEntity pe : listofProps){

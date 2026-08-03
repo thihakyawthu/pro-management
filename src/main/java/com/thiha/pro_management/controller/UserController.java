@@ -4,6 +4,7 @@ package com.thiha.pro_management.controller;
 import com.thiha.pro_management.dto.UserDTO;
 import com.thiha.pro_management.service.UserService;
 
+import io.swagger.v3.oas.annotations.Operation;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -22,6 +23,7 @@ public class UserController {
     @Autowired
     private UserService userService;
 
+    @Operation(summary = "register", description = "This method is used for user registration")
     @PostMapping("/register")
     public ResponseEntity<UserDTO> register(@Valid @RequestBody UserDTO userDTO){
 
@@ -31,7 +33,7 @@ public class UserController {
 
     }
 
-    @PostMapping("/login")
+    @PostMapping(path = "/login", consumes = {"application/json"}, produces = {"application/json"})
     public ResponseEntity<UserDTO> login(@Valid @RequestBody UserDTO userDTO){
 
         userDTO = userService.login(userDTO.getOwnerEmail(), userDTO.getPassword());
